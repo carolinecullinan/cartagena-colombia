@@ -1057,7 +1057,8 @@ function plot_pas_pyramid(pas, {
 function plot_age(pas, {
   width = plotWidth,
   height = plotWidth * 0.6,
-  cityName = "City"
+  cityName = "City",
+  countryName = ""
 } = {}) {
   
   // get year for title
@@ -1292,7 +1293,7 @@ function plot_age(pas, {
     .attr("font-size", "18px")
     .attr("font-family", "system-ui")
     .attr("font-weight", "normal")
-    .text(`Population Distribution by Age Groups`);
+    .text(`Population Distribution by Age Groups, ${year}`);
 
   // subtitle
   svg.append("text")
@@ -1304,7 +1305,7 @@ function plot_age(pas, {
     .attr("font-family", "system-ui")
     .attr("font-style", "italic")
     .attr("font-weight", "normal")
-    .text(`${cityName}, ${year}`);
+    .text(`${cityName}, ${countryName}`);
 
   container.node().appendChild(svg.node());
   return container.node();
@@ -1352,7 +1353,8 @@ function calculateAgeDependencyRatios(pas) {
 // to create dependency bubble chart
 function plot_dependency(pas, {
     width = plotWidth,
-    cityName = "City"
+    cityName = "City",
+    countryName = ""
   } = {}) {
     
     // get year for title
@@ -1520,7 +1522,7 @@ function plot_dependency(pas, {
       .attr("font-size", "18px")
       .attr("font-family", "system-ui")
       .attr("font-weight", "normal")
-      .text(`Age Dependency Ratios`);
+      .text(`Age Dependency Ratios, ${year}`);
   
     // subtitle  
     svg.append("text")
@@ -1532,7 +1534,7 @@ function plot_dependency(pas, {
       .attr("font-family", "system-ui")
       .attr("font-style", "italic")
       .attr("font-weight", "normal")
-      .text(`${cityName}, ${year}`);
+      .text(`${cityName}, ${countryName}`);
     
     // legend with visual bubbles
     const legendY = offsetY + gridHeight + 40;
@@ -1833,12 +1835,13 @@ function plot_rwi_area(rwi_area, {
     xAxisGroup.select(".domain")
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
-    xAxisGroup.selectAll(".tick text")
+   
+   xAxisGroup.selectAll(".tick text")
       .attr("fill", "currentColor")
       .attr("font-size", "10px")
       .attr("font-family", "system-ui")
-      .attr("font-weight", "normal");
-      
+      .attr("font-weight", "normal")
+      .attr("dy", "1.5em");
     if (width < 500) {
       xAxisGroup.selectAll("text")
         .style("text-anchor", "end")
@@ -2144,6 +2147,7 @@ function plot_uba_area(uba_area, {
       .attr("fill", "currentColor")
       .attr("font-size", "10px")
       .attr("font-family", "system-ui")
+      .attr("dy", "1.5em") // label positioning slightly down
       .attr("font-weight", "normal");
       
     if (width < 500) {
@@ -3992,11 +3996,13 @@ function plot_pv_area(pv_area, {
     xAxisGroup.select(".domain")
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
+    
     xAxisGroup.selectAll(".tick text")
       .attr("fill", "currentColor")
       .attr("font-size", "10px")
       .attr("font-family", "system-ui")
-      .attr("font-weight", "normal");
+      .attr("font-weight", "normal")
+      .attr("dy", "1.5em");
       
     if (width < 500) {
       xAxisGroup.selectAll("text")
@@ -4191,10 +4197,13 @@ function plot_pv_alt(pv, {
     .tickFormat(d => pv[d-1]?.monthName || "")
     .tickSizeOuter(0));
   xAxisGroup.select(".domain").attr("stroke", "currentColor");
+ 
   xAxisGroup.selectAll(".tick text")
-    .attr("font-size", "11px")
+    .attr("fill", "currentColor")
+    .attr("font-size", "10px")
     .attr("font-family", "system-ui")
-    .attr("dy", "0.5em");
+    .attr("font-weight", "normal")
+    .attr("dy", "1.5em");
   
   // line
   const line = d3.line()
@@ -5022,10 +5031,12 @@ function plot_aq(aq_area, {
     xAxisGroup.select(".domain")
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
+ 
     xAxisGroup.selectAll(".tick text")
       .attr("fill", "currentColor")
       .attr("font-size", "10px")
       .attr("font-family", "system-ui")
+      .attr("dy", "1.5em") // label positioning slightly down
       .attr("font-weight", "normal");
       
     if (width < 500) {
@@ -5341,11 +5352,13 @@ function plot_summer_area(summer_area, {
     xAxisGroup.select(".domain")
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
-    xAxisGroup.selectAll(".tick text")
-      .attr("fill", "currentColor")
-      .attr("font-size", "10px")
-      .attr("font-family", "system-ui")
-      .attr("font-weight", "normal");
+
+  xAxisGroup.selectAll(".tick text")
+    .attr("fill", "currentColor")
+    .attr("font-size", "10px")
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .attr("dy", "1.5em");
       
     if (width < 500) {
       xAxisGroup.selectAll("text")
@@ -5650,11 +5663,13 @@ function plot_ndvi_area(ndvi_area, {
     xAxisGroup.select(".domain")
       .attr("stroke", "currentColor")
       .attr("stroke-width", 1);
+
     xAxisGroup.selectAll(".tick text")
       .attr("fill", "currentColor")
       .attr("font-size", "10px")
       .attr("font-family", "system-ui")
-      .attr("font-weight", "normal");
+      .attr("font-weight", "normal")
+      .attr("dy", "1.5em");
       
     if (width < 500) {
       xAxisGroup.selectAll("text")
@@ -5741,13 +5756,24 @@ function plot_ndvi_area(ndvi_area, {
     return svg.node();
   }
 
-// function with d3.js that plots cumulative forest loss over time to create deforestation_area1 chart
+// function with d3.js that plots forest remaining in HECTARES over time to create deforestation_area2 chart
+
+// note: pixel size calculation:
+// Hansen Global Forest Change dataset in GEE has a native pixel resolution of 30.92 meters, even though it is commonly cited as 30 meters https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2024_v1_12
+
+// pixel area calculation:
+// 30.92m * 30.92m = 956.05 m²; 956.05 m² / 10,000 = 0.095605 hectares per pixel
+
+// backend exports use scale: 30.92 (see gee_fun.py line 323, 335), so this conversion factor is correct: https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py 
+
 function plot_deforestation_area1(deforestation_area, {
   cityName = "City",
+  countryName = "",
   width = plotWidth,
   xLabel = "Year",
-  yLabel = "Percentage of Forest Loss (%)",
-  color = "black"
+  yLabel = "Forest Area Remaining (hectares)",
+  color = "black",
+  pixelSizeHectares = 0.095605  // backend export: 30.92m x 30.92m pixel = 0.095605 ha https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py 
 } = {}) {
   
   const height = width * 0.6;
@@ -5760,17 +5786,239 @@ function plot_deforestation_area1(deforestation_area, {
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   
+  // convert pixels to hectares and add to data
+  const dataWithHectares = deforestation_area.map(d => ({
+    ...d,
+    forest_remaining_ha: d.forest_remaining * pixelSizeHectares
+  }));
+  
   // year range
-  const minYear = d3.min(deforestation_area, d => d.year);
-  const maxYear = d3.max(deforestation_area, d => d.year);
+  const minYear = d3.min(dataWithHectares, d => d.year);
+  const maxYear = d3.max(dataWithHectares, d => d.year);
   
   // scales
   const xScale = d3.scaleLinear()
-    .domain(d3.extent(deforestation_area, d => d.year))
+    .domain(d3.extent(dataWithHectares, d => d.year))
     .range([0, innerWidth]);
     
   const yScale = d3.scaleLinear()
-    .domain([0, Math.max(...deforestation_area.map(d => d.percent_forest_lost)) * 1.1])
+    .domain([
+      d3.min(dataWithHectares, d => d.forest_remaining_ha) * 0.995,  // slight padding
+      d3.max(dataWithHectares, d => d.forest_remaining_ha) * 1.002
+    ])
+    .range([innerHeight, 0]);
+
+  // svg
+  const svg = d3.create("svg")
+    .attr("width", width)
+    .attr("height", height)
+    .style("background", "white")
+    .style("font", "10px system-ui");
+
+  const g = svg.append("g")
+    .attr("transform", `translate(${margin.left},${margin.top})`);
+  
+  // y-axis with grid lines
+  const yTicks = Math.max(4, Math.min(10, Math.floor(width * 0.6) / 60));
+  const yAxisGroup = g.append("g").attr("class", "y-axis");
+  const yAxisCall = d3.axisLeft(yScale)
+    .ticks(yTicks)
+    .tickSizeOuter(0)
+    .tickSizeInner(-innerWidth)
+    .tickFormat(d3.format("~s"));
+
+  yAxisGroup.call(yAxisCall);
+  yAxisGroup.select(".domain").remove();
+  yAxisGroup.selectAll(".tick line")
+    .attr("stroke", "#f0f0f0")
+    .attr("stroke-width", 1);
+  yAxisGroup.selectAll(".tick text")
+    .attr("fill", "currentColor")
+    .attr("font-size", "10px")
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .attr("dx", "-0.3em");
+  
+  // x-axis
+  const xAxisGroup = g.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0,${innerHeight})`);
+    
+  xAxisGroup.call(d3.axisBottom(xScale)
+    .ticks(Math.max(5, Math.min(15, Math.floor(width / 80))))
+    .tickFormat(d3.format("d"))
+    .tickSizeOuter(0));
+  xAxisGroup.select(".domain")
+    .attr("stroke", "currentColor")
+    .attr("stroke-width", 1);
+
+  xAxisGroup.selectAll(".tick text")
+    .attr("fill", "currentColor")
+    .attr("font-size", "10px")
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .attr("dy", "1.5em");
+  
+  // line (with defined function to skip null values)
+  const line = d3.line()
+    .defined(d => d.forest_remaining_ha !== null && !isNaN(d.forest_remaining_ha))
+    .x(d => xScale(d.year))
+    .y(d => yScale(d.forest_remaining_ha));
+    
+  g.append("path")
+    .datum(dataWithHectares)
+    .attr("fill", "none")
+    .attr("stroke", color)
+    .attr("stroke-width", Math.max(1.5, Math.min(3, width / 400)))
+    .attr("d", line);
+  
+  // dots (filter out null values)
+  g.selectAll(".dot")
+    .data(dataWithHectares.filter(d => d.forest_remaining_ha !== null && !isNaN(d.forest_remaining_ha)))
+    .enter().append("circle")
+    .attr("class", "dot")
+    .attr("cx", d => xScale(d.year))
+    .attr("cy", d => yScale(d.forest_remaining_ha))
+    .attr("r", Math.max(2, Math.min(3, width / 200)))
+    .attr("fill", color)
+    .style("cursor", "default")
+    .on("mouseover", function(event, d) {
+      d3.selectAll(".d3-tooltip").remove();
+
+      const tooltip = d3.select("body").append("div")
+        .attr("class", "d3-tooltip")
+        .style("position", "absolute")
+        .style("background", "white")
+        .style("color", "black")
+        .style("padding", "8px 12px")
+        .style("border", "1.8px solid #000000")
+        .style("font-family", "system-ui")
+        .style("font-size", "12px")
+        .style("font-weight", "normal")
+        .style("line-height", "1.4")
+        .style("box-shadow", "0 2px 8px rgba(0,0,0,0.15)")
+        .style("pointer-events", "none")
+        .style("z-index", "1000")
+        .style("opacity", 0);
+        
+      tooltip.html(`<div>Year: ${d.year}</div><div>${yLabel}: ${d.forest_remaining_ha.toLocaleString('en-US', {maximumFractionDigits: 0})} ha</div>`)
+        .style("left", (event.pageX - 60) + "px")
+        .style("top", (event.pageY - 60) + "px")
+        .transition()
+        .duration(200)
+        .style("opacity", 1);
+    })
+    .on("mousemove", function(event) {
+      const tooltip = d3.select(".d3-tooltip");
+      if (!tooltip.empty()) {
+        tooltip
+          .style("left", (event.pageX - 60) + "px")
+          .style("top", (event.pageY - 60) + "px");
+      }
+    })
+    .on("mouseout", function() {
+      d3.selectAll(".d3-tooltip")
+        .transition()
+        .duration(200)
+        .style("opacity", 0)
+        .remove();
+    });
+  
+  // title
+  svg.append("text")
+    .attr("x", 20)
+    .attr("y", 25)
+    .attr("text-anchor", "start")
+    .attr("fill", "currentColor")
+    .attr("font-size", "18px") 
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .text(`Forest Remaining Over Time, ${minYear}-${maxYear}`);
+    
+  // subtitle
+  svg.append("text")
+    .attr("x", 20)
+    .attr("y", 45)
+    .attr("text-anchor", "start")
+    .attr("fill", "currentColor")
+    .attr("font-size", "16px")
+    .attr("font-family", "system-ui")
+    .attr("font-style", "italic")
+    .attr("font-weight", "normal")
+    .text(`${cityName}, ${countryName}`);
+    
+  // y-axis label
+  svg.append("text")
+    .attr("transform", "rotate(-90)")
+    .attr("y", 20)
+    .attr("x", -(margin.top + innerHeight/2))
+    .attr("text-anchor", "middle")
+    .attr("fill", "currentColor")
+    .attr("font-size", "11px")
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .text(yLabel);
+    
+  // x-axis label
+  svg.append("text")
+    .attr("x", margin.left + innerWidth/2)
+    .attr("y", height - 45)
+    .attr("text-anchor", "middle")
+    .attr("fill", "currentColor")
+    .attr("font-size", "11px")
+    .attr("font-family", "system-ui")
+    .attr("font-weight", "normal")
+    .text(xLabel);
+    
+  return svg.node();
+}
+
+// function with d3.js that plots forest remaining in HECTARES over time to create deforestation_area2 chart
+
+// note: pixel size calculation:
+// Hansen Global Forest Change dataset in GEE has a native pixel resolution of 30.92 meters, even though it is commonly cited as 30 meters https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2024_v1_12
+
+// pixel area calculation:
+// 30.92m * 30.92m = 956.05 m²; 956.05 m² / 10,000 = 0.095605 hectares per pixel
+
+// backend exports use scale: 30.92 (see gee_fun.py line 323, 335), so this conversion factor is correct: https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py 
+function plot_deforestation_area2(deforestation_area, {
+  cityName = "City",
+  countryName = "",
+  width = plotWidth,
+  xLabel = "Year",
+  yLabel = "Cumulative Forest Loss (hectares)",
+  color = "black",
+  pixelSizeHectares = 0.095605  // backend export: 30.92m x 30.92m pixel = 0.095605 ha, https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py
+} = {}) {
+  
+  const height = width * 0.6;
+  const margin = {
+    top: 70,
+    right: Math.max(20, width * 0.02), 
+    bottom: Math.max(90, width * 0.1),
+    left: Math.max(80, width * 0.08)
+  };
+  const innerWidth = width - margin.left - margin.right;
+  const innerHeight = height - margin.top - margin.bottom;
+  
+  // convert pixels to hectares and add to data
+  const dataWithHectares = deforestation_area.map(d => ({
+    ...d,
+    cumulative_deforested_ha: d.cumulative_deforested * pixelSizeHectares
+  }));
+  
+  // year range
+  const minYear = d3.min(dataWithHectares, d => d.year);
+  const maxYear = d3.max(dataWithHectares, d => d.year);
+  
+  // scales
+  const xScale = d3.scaleLinear()
+    .domain(d3.extent(dataWithHectares, d => d.year))
+    .range([0, innerWidth]);
+    
+  const yScale = d3.scaleLinear()
+    .domain([0, d3.max(dataWithHectares, d => d.cumulative_deforested_ha) * 1.1])
     .range([innerHeight, 0]);
 
   // svg
@@ -5831,12 +6079,12 @@ function plot_deforestation_area1(deforestation_area, {
   
   // line (with defined function to skip null values)
   const line = d3.line()
-    .defined(d => d.percent_forest_lost !== null)
+    .defined(d => d.cumulative_deforested_ha !== null && !isNaN(d.cumulative_deforested_ha))
     .x(d => xScale(d.year))
-    .y(d => yScale(d.percent_forest_lost));
+    .y(d => yScale(d.cumulative_deforested_ha));
     
   g.append("path")
-    .datum(deforestation_area)
+    .datum(dataWithHectares)
     .attr("fill", "none")
     .attr("stroke", color)
     .attr("stroke-width", Math.max(1.5, Math.min(3, width / 400)))
@@ -5844,11 +6092,11 @@ function plot_deforestation_area1(deforestation_area, {
   
   // dots (filter out null values)
   g.selectAll(".dot")
-    .data(deforestation_area.filter(d => d.percent_forest_lost !== null))
+    .data(dataWithHectares.filter(d => d.cumulative_deforested_ha !== null && !isNaN(d.cumulative_deforested_ha)))
     .enter().append("circle")
     .attr("class", "dot")
     .attr("cx", d => xScale(d.year))
-    .attr("cy", d => yScale(d.percent_forest_lost))
+    .attr("cy", d => yScale(d.cumulative_deforested_ha))
     .attr("r", Math.max(2, Math.min(3, width / 200)))
     .attr("fill", color)
     .style("cursor", "default")
@@ -5871,7 +6119,7 @@ function plot_deforestation_area1(deforestation_area, {
         .style("z-index", "1000")
         .style("opacity", 0);
         
-      tooltip.html(`<div>Year: ${d.year}</div><div>${yLabel}: ${d.percent_forest_lost.toFixed(2)}%</div>`)
+      tooltip.html(`<div>Year: ${d.year}</div><div>${yLabel}: ${d.cumulative_deforested_ha.toLocaleString('en-US', {maximumFractionDigits: 0})} ha</div>`)
         .style("left", (event.pageX - 60) + "px")
         .style("top", (event.pageY - 60) + "px")
         .transition()
@@ -5903,7 +6151,7 @@ function plot_deforestation_area1(deforestation_area, {
     .attr("font-size", "18px") 
     .attr("font-family", "system-ui")
     .attr("font-weight", "normal")
-    .text(`Cumulative Forest Loss Over Time, ${minYear}-${maxYear}`);
+    .text(`Forest Loss Over Time, ${minYear}-${maxYear}`);
     
   // subtitle
   svg.append("text")
@@ -5915,7 +6163,7 @@ function plot_deforestation_area1(deforestation_area, {
     .attr("font-family", "system-ui")
     .attr("font-style", "italic")
     .attr("font-weight", "normal")
-    .text(cityName);
+    .text(`${cityName}, ${countryName}`);
     
   // y-axis label
   svg.append("text")
@@ -5943,38 +6191,39 @@ function plot_deforestation_area1(deforestation_area, {
   return svg.node();
 }
 
-// function with d3.js that plots deforestation_area data for the "annual deforestation as percentage of original forest" using styling for visual cohesion with deforestation map (i.e., City Scan, Climate Conditions, Forests & Deforestation, 2000-2020* (actually 2025, since data goes to 2023) map)
+// function with d3.js that plots deforestation_area data for annual deforestation in HECTARES
+
+// note: pixel size calculation:
+// Hansen Global Forest Change dataset in GEE has a native pixel resolution of 30.92 meters, even though it is commonly cited as 30 meters https://developers.google.com/earth-engine/datasets/catalog/UMD_hansen_global_forest_change_2024_v1_12
+
+// pixel area calculation:
+// 30.92m * 30.92m = 956.05 m²; 956.05 m² / 10,000 = 0.095605 hectares per pixel
+
+// backend exports use scale: 30.92 (see gee_fun.py line 323, 335), so this conversion factor is correct: https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py 
 function plot_deforestation_area3(deforestation_area, {
     cityName = "City", 
     countryName = "",
     width = plotWidth,
     xLabel = "Year",
-    yLabel = "Percent of Original Forest (%)",
+    yLabel = "Annual Forest Loss (hectares)",
+    pixelSizeHectares = 0.095605  // backend export: 30.92m x 30.92m pixel = 0.095605 ha https://github.com/rosemaryturtle/city-scan-automation/blob/main/backend/gee_fun.py 
   } = {}) {
     
     // sort data by year
     const sortedData = deforestation_area.slice().sort((a, b) => a.year - b.year);
+    
+    // convert pixels to hectares for annual deforestation
+    const dataWithHectares = sortedData.map(d => ({
+      ...d,
+      deforested_this_year_ha: d.deforested_this_year * pixelSizeHectares
+    }));
   
     // year range from data
-    const minYear = d3.min(sortedData, d => d.year);
-    const maxYear = d3.max(sortedData, d => d.year);
+    const minYear = d3.min(dataWithHectares, d => d.year);
+    const maxYear = d3.max(dataWithHectares, d => d.year);
     
-    // color scale (for visual cohesion with deforestation map),  where: light yellow (early); orange (mid); dark red (recent)
-      const colorScale = d3.scaleLinear()
-      .domain([
-        minYear, 
-        minYear + (maxYear - minYear) * 0.33,
-        minYear + (maxYear - minYear) * 0.67,
-        maxYear
-      ])
-      .range(["#f3f14d", "#f2cc69", "#eead70", "#e47673"])
-      .interpolate(d3.interpolateRgb);
-    
-    // create color map for all years in data
-    const deforestationColorMap = {};
-    sortedData.forEach(d => {
-      deforestationColorMap[d.year] = colorScale(d.year);
-    });
+    // single color for all bars
+    const barColor = "#e47673";
     
     const height = width * 0.6;
     const margin = {
@@ -5987,12 +6236,12 @@ function plot_deforestation_area3(deforestation_area, {
     const innerHeight = height - margin.top - margin.bottom;
     
     const xScale = d3.scaleBand()
-      .domain(sortedData.map(d => d.year))
+      .domain(dataWithHectares.map(d => d.year))
       .range([0, innerWidth])
       .padding(0.15);
       
     // dynamic y-scale based on data
-    const maxValue = d3.max(sortedData, d => d.percent_forest_lost);
+    const maxValue = d3.max(dataWithHectares, d => d.deforested_this_year_ha);
     const yScale = d3.scaleLinear()
       .domain([0, maxValue * 1.1])
       .range([innerHeight, 0]);
@@ -6014,7 +6263,7 @@ function plot_deforestation_area3(deforestation_area, {
       .ticks(yTicks)
       .tickSizeOuter(0)
       .tickSizeInner(-innerWidth)
-      .tickFormat(d => d.toFixed(2));
+      .tickFormat(d3.format("~s"));
   
     yAxisGroup.call(yAxisCall);
     yAxisGroup.select(".domain").remove();
@@ -6028,16 +6277,16 @@ function plot_deforestation_area3(deforestation_area, {
       
     // data bars with dynamic color mapping
     g.selectAll(".data-bar")
-      .data(sortedData.filter(d => d.percent_forest_lost > 0))
+      .data(dataWithHectares.filter(d => d.deforested_this_year_ha > 0))
       .enter().append("rect")
       .attr("class", "data-bar")
       .attr("x", d => xScale(d.year))
       .attr("width", xScale.bandwidth())
-      .attr("y", d => yScale(d.percent_forest_lost))
-      .attr("height", d => innerHeight - yScale(d.percent_forest_lost))
-      .attr("fill", d => deforestationColorMap[d.year])
+      .attr("y", d => yScale(d.deforested_this_year_ha))
+      .attr("height", d => innerHeight - yScale(d.deforested_this_year_ha))
+      .attr("fill", barColor)
       .attr("fill-opacity", 1)
-      .attr("stroke", d => d3.color(deforestationColorMap[d.year]).darker(0.5))
+      .attr("stroke", d3.color(barColor).darker(0.5))
       .attr("stroke-width", 1)
       .style("cursor", "default")
       .on("mouseover", function(event, d) {
@@ -6058,7 +6307,7 @@ function plot_deforestation_area3(deforestation_area, {
           .style("z-index", "1000")
           .style("opacity", 0);
   
-        tooltip.html(`<div>Year: ${d.year}</div><div>Forest Lost: ${d.percent_forest_lost.toFixed(2)}%</div>`)
+        tooltip.html(`<div>Year: ${d.year}</div><div>Forest Lost: ${d.deforested_this_year_ha.toLocaleString('en-US', {maximumFractionDigits: 1})} ha</div>`)
           .style("left", (event.pageX - 60) + "px")
           .style("top", (event.pageY - 70) + "px")
           .transition()
@@ -6086,9 +6335,9 @@ function plot_deforestation_area3(deforestation_area, {
       .attr("class", "x-axis")
       .attr("transform", `translate(0,${innerHeight})`);
     
-    const numYears = sortedData.length;
+    const numYears = dataWithHectares.length;
     const tickInterval = Math.max(1, Math.ceil(numYears / Math.floor(width / 50)));
-    const tickValues = sortedData
+    const tickValues = dataWithHectares
       .filter((d, i) => i % tickInterval === 0)
       .map(d => d.year);
       
@@ -6123,9 +6372,9 @@ function plot_deforestation_area3(deforestation_area, {
       .attr("fill", "currentColor")
       .attr("font-size", "18px") 
       .attr("font-family", "system-ui")
-      .text("Annual Deforestation as Percentage of Original Forest");
+      .text(`Annual Deforestation, ${minYear}-${maxYear}`);
       
-    // subtitle with dynamic year range
+    // subtitle
     const titleLocation = countryName ? `${cityName}, ${countryName}` : cityName;
     svg.append("text")
       .attr("x", 20)
@@ -6135,7 +6384,7 @@ function plot_deforestation_area3(deforestation_area, {
       .attr("font-size", "16px")
       .attr("font-family", "system-ui")
       .attr("font-style", "italic")
-      .text(`${titleLocation}, ${minYear}-${maxYear}`);
+      .text(`${titleLocation}`);
       
     // y-axis label
     svg.append("text")
@@ -6160,208 +6409,8 @@ function plot_deforestation_area3(deforestation_area, {
       
     return svg.node();
   }
-
-// function with d3.js that plots cumulative forest remaining over time to create deforestation_area2 chart
-function plot_deforestation_area2(deforestation_area, {
-  cityName = "City",
-  width = plotWidth,
-  xLabel = "Year",
-  yLabel = "Percentage of Forest Remaining (%)",
-  color = "black"
-} = {}) {
-  
-  const height = width * 0.6;
-  const margin = {
-    top: 70,
-    right: Math.max(20, width * 0.02), 
-    bottom: Math.max(90, width * 0.1),
-    left: Math.max(80, width * 0.08)
-  };
-  const innerWidth = width - margin.left - margin.right;
-  const innerHeight = height - margin.top - margin.bottom;
-  
-  // year range
-  const minYear = d3.min(deforestation_area, d => d.year);
-  const maxYear = d3.max(deforestation_area, d => d.year);
-  
-  // scales
-  const xScale = d3.scaleLinear()
-    .domain(d3.extent(deforestation_area, d => d.year))
-    .range([0, innerWidth]);
-    
-  const yScale = d3.scaleLinear()
-    .domain([
-      Math.min(...deforestation_area.map(d => d.percent_forest_remaining)) - 0.1,
-      100
-    ])
-    .range([innerHeight, 0]);
-
-  // svg
-  const svg = d3.create("svg")
-    .attr("width", width)
-    .attr("height", height)
-    .style("background", "white")
-    .style("font", "10px system-ui");
-
-  const g = svg.append("g")
-    .attr("transform", `translate(${margin.left},${margin.top})`);
-  
-  // y-axis with grid lines
-  const yTicks = Math.max(4, Math.min(10, Math.floor(width * 0.6) / 60));
-  const yAxisGroup = g.append("g").attr("class", "y-axis");
-  const yAxisCall = d3.axisLeft(yScale)
-    .ticks(yTicks)
-    .tickSizeOuter(0)
-    .tickSizeInner(-innerWidth)
-    .tickFormat(d3.format("~s"));
-
-  yAxisGroup.call(yAxisCall);
-  yAxisGroup.select(".domain").remove();
-  yAxisGroup.selectAll(".tick line")
-    .attr("stroke", "#f0f0f0")
-    .attr("stroke-width", 1);
-  yAxisGroup.selectAll(".tick text")
-    .attr("fill", "currentColor")
-    .attr("font-size", "10px")
-    .attr("font-family", "system-ui")
-    .attr("font-weight", "normal")
-    .attr("dx", "-0.3em");
-  
-  // x-axis
-  const xAxisGroup = g.append("g")
-    .attr("class", "x-axis")
-    .attr("transform", `translate(0,${innerHeight})`);
-    
-  xAxisGroup.call(d3.axisBottom(xScale)
-    .ticks(Math.max(5, Math.min(15, Math.floor(width / 80))))
-    .tickFormat(d3.format("d"))
-    .tickSizeOuter(0));
-  xAxisGroup.select(".domain")
-    .attr("stroke", "currentColor")
-    .attr("stroke-width", 1);
-
-  xAxisGroup.selectAll(".tick text")
-    .attr("fill", "currentColor")
-    .attr("font-size", "10px")
-    .attr("font-family", "system-ui")
-    .attr("font-weight", "normal")
-    .attr("dy", "1.5em");
-  
-  // line (with defined function to skip null values)
-  const line = d3.line()
-    .defined(d => d.percent_forest_remaining !== null)
-    .x(d => xScale(d.year))
-    .y(d => yScale(d.percent_forest_remaining));
-    
-  g.append("path")
-    .datum(deforestation_area)
-    .attr("fill", "none")
-    .attr("stroke", color)
-    .attr("stroke-width", Math.max(1.5, Math.min(3, width / 400)))
-    .attr("d", line);
-  
-  // dots (filter out null values)
-  g.selectAll(".dot")
-    .data(deforestation_area.filter(d => d.percent_forest_remaining !== null))
-    .enter().append("circle")
-    .attr("class", "dot")
-    .attr("cx", d => xScale(d.year))
-    .attr("cy", d => yScale(d.percent_forest_remaining))
-    .attr("r", Math.max(2, Math.min(3, width / 200)))
-    .attr("fill", color)
-    .style("cursor", "default")
-    .on("mouseover", function(event, d) {
-      d3.selectAll(".d3-tooltip").remove();
-
-      const tooltip = d3.select("body").append("div")
-        .attr("class", "d3-tooltip")
-        .style("position", "absolute")
-        .style("background", "white")
-        .style("color", "black")
-        .style("padding", "8px 12px")
-        .style("border", "1.8px solid #000000")
-        .style("font-family", "system-ui")
-        .style("font-size", "12px")
-        .style("font-weight", "normal")
-        .style("line-height", "1.4")
-        .style("box-shadow", "0 2px 8px rgba(0,0,0,0.15)")
-        .style("pointer-events", "none")
-        .style("z-index", "1000")
-        .style("opacity", 0);
-        
-      tooltip.html(`<div>Year: ${d.year}</div><div>${yLabel}: ${d.percent_forest_remaining.toFixed(2)}%</div>`)
-        .style("left", (event.pageX - 60) + "px")
-        .style("top", (event.pageY - 60) + "px")
-        .transition()
-        .duration(200)
-        .style("opacity", 1);
-    })
-    .on("mousemove", function(event) {
-      const tooltip = d3.select(".d3-tooltip");
-      if (!tooltip.empty()) {
-        tooltip
-          .style("left", (event.pageX - 60) + "px")
-          .style("top", (event.pageY - 60) + "px");
-      }
-    })
-    .on("mouseout", function() {
-      d3.selectAll(".d3-tooltip")
-        .transition()
-        .duration(200)
-        .style("opacity", 0)
-        .remove();
-    });
-  
-  // title
-  svg.append("text")
-    .attr("x", 20)
-    .attr("y", 25)
-    .attr("text-anchor", "start")
-    .attr("fill", "currentColor")
-    .attr("font-size", "18px") 
-    .attr("font-family", "system-ui")
-    .attr("font-weight", "normal")
-    .text(`Cumulative Forest Remaining Over Time, ${minYear}-${maxYear}`);
-    
-  // subtitle
-  svg.append("text")
-    .attr("x", 20)
-    .attr("y", 45)
-    .attr("text-anchor", "start")
-    .attr("fill", "currentColor")
-    .attr("font-size", "16px")
-    .attr("font-family", "system-ui")
-    .attr("font-style", "italic")
-    .attr("font-weight", "normal")
-    .text(cityName);
-    
-  // y-axis label
-  svg.append("text")
-    .attr("transform", "rotate(-90)")
-    .attr("y", 20)
-    .attr("x", -(margin.top + innerHeight/2))
-    .attr("text-anchor", "middle")
-    .attr("fill", "currentColor")
-    .attr("font-size", "11px")
-    .attr("font-family", "system-ui")
-    .attr("font-weight", "normal")
-    .text(yLabel);
-    
-  // x-axis label
-  svg.append("text")
-    .attr("x", margin.left + innerWidth/2)
-    .attr("y", height - 45)
-    .attr("text-anchor", "middle")
-    .attr("fill", "currentColor")
-    .attr("font-size", "11px")
-    .attr("font-family", "system-ui")
-    .attr("font-weight", "normal")
-    .text(xLabel);
-    
-  return svg.node();
-}
-
-// function with d3.js that plots deforestation_area data for the "annual deforestation as percentage of total deforestation" using styling for visual cohesion with deforestation map (i.e., City Scan, Climate Conditions, Forests & Deforestation, 2000-2020* (actually 2025, since data goes to 2023) map)
+ 
+ // function with d3.js that plots deforestation_area data for the "annual deforestation as percentage of total deforestation" using styling for visual cohesion with deforestation map (i.e., City Scan, Climate Conditions, Forests & Deforestation, 2000-2020* (actually 2025, since data goes to 2023) map)
 function plot_deforestation_area4(deforestation_area, {
     cityName = "City", 
     countryName = "",
@@ -6386,22 +6435,8 @@ function plot_deforestation_area4(deforestation_area, {
     const minYear = d3.min(sortedData, d => d.year);
     const maxYear = d3.max(sortedData, d => d.year);
     
-    // color scale (for visual cohesion with deforestation map),  where: light yellow (early); dark yellow (mid-early); orange (mid-recent); dark red (recent)
-      const colorScale = d3.scaleLinear()
-      .domain([
-        minYear, 
-        minYear + (maxYear - minYear) * 0.33,
-        minYear + (maxYear - minYear) * 0.67,
-        maxYear
-      ])
-      .range(["#f3f14d", "#f2cc69", "#eead70", "#e47673"])
-      .interpolate(d3.interpolateRgb);
-    
-    // create color map for all years in data
-    const deforestationColorMap = {};
-    sortedData.forEach(d => {
-      deforestationColorMap[d.year] = colorScale(d.year);
-    });
+    // single color for all bars
+    const barColor = "#e47673";
     
     const height = width * 0.6;
     const margin = {
@@ -6453,7 +6488,7 @@ function plot_deforestation_area4(deforestation_area, {
       .attr("font-size", "10px")
       .attr("font-family", "system-ui");
       
-    // data bars with dynamic color mapping
+    // data bars with single color
     g.selectAll(".data-bar")
       .data(dataWithPercentages.filter(d => d.percent_of_total_deforestation > 0))
       .enter().append("rect")
@@ -6462,9 +6497,9 @@ function plot_deforestation_area4(deforestation_area, {
       .attr("width", xScale.bandwidth())
       .attr("y", d => yScale(d.percent_of_total_deforestation))
       .attr("height", d => innerHeight - yScale(d.percent_of_total_deforestation))
-      .attr("fill", d => deforestationColorMap[d.year])
+      .attr("fill", barColor)
       .attr("fill-opacity", 1)
-      .attr("stroke", d => d3.color(deforestationColorMap[d.year]).darker(0.5))
+      .attr("stroke", d3.color(barColor).darker(0.5))
       .attr("stroke-width", 1)
       .style("cursor", "default")
       .on("mouseover", function(event, d) {
@@ -6487,7 +6522,7 @@ function plot_deforestation_area4(deforestation_area, {
   
         tooltip.html(`<div>Year: ${d.year}</div><div>Percent of Total Deforestation: ${d.percent_of_total_deforestation.toFixed(2)}%</div>`)
           .style("left", (event.pageX - 60) + "px")
-          .style("top", (event.pageY - 90) + "px") //70
+          .style("top", (event.pageY - 90) + "px")
           .transition()
           .duration(200)
           .style("opacity", 1);
@@ -6550,9 +6585,9 @@ function plot_deforestation_area4(deforestation_area, {
       .attr("fill", "currentColor")
       .attr("font-size", "18px") 
       .attr("font-family", "system-ui")
-      .text("Annual Deforestation as Percentage of Total Deforestation");
+      .text(`Annual Deforestation as Percentage of Total Deforestation, ${minYear}-${maxYear}`);
       
-    // subtitle with dynamic year range
+    // subtitle
     const titleLocation = countryName ? `${cityName}, ${countryName}` : cityName;
     svg.append("text")
       .attr("x", 20)
@@ -6562,7 +6597,7 @@ function plot_deforestation_area4(deforestation_area, {
       .attr("font-size", "16px")
       .attr("font-family", "system-ui")
       .attr("font-style", "italic")
-      .text(`${titleLocation}, ${minYear}-${maxYear}`);
+      .text(`${titleLocation}`);
       
     // y-axis label
     svg.append("text")
@@ -6588,7 +6623,7 @@ function plot_deforestation_area4(deforestation_area, {
     return svg.node();
   }
 
-// function with d3.js that plots deforestation_area data in small-multiple form showing year-by-year forest compostion
+  // function with d3.js that plots deforestation_area data in small-multiple form showing year-by-year forest compostion
 function plot_deforestation_area5(deforestation_area, {
     cityName = "City",
     countryName = "",
@@ -6661,7 +6696,7 @@ function plot_deforestation_area5(deforestation_area, {
       .attr("fill", "currentColor")
       .attr("font-size", "18px")
       .attr("font-family", "system-ui")
-      .text("Year-by-Year Forest Composition");
+      .text(`Year-by-Year Forest Composition, ${minYear}-${maxYear}`);
     
     // subtitle
     const titleLocation = countryName ? `${cityName}, ${countryName}` : cityName;
@@ -6673,7 +6708,7 @@ function plot_deforestation_area5(deforestation_area, {
       .attr("font-size", "16px")
       .attr("font-family", "system-ui")
       .attr("font-style", "italic")
-      .text(`${titleLocation}, ${minYear}-${maxYear}`);
+      .text(`${titleLocation}`);
     
     // create each small multiple
     bins.forEach((bin, binIndex) => {
@@ -6903,7 +6938,7 @@ function plot_deforestation_area6(deforestation_area, {
       .attr("fill", "currentColor")
       .attr("font-size", "18px")
       .attr("font-family", "system-ui")
-      .text("Progression of Deforestation Over Time");
+      .text(`Progression of Deforestation Over Time, ${minYear}-${maxYear}`);
     
     // subtitle
     const titleLocation = countryName ? `${cityName}, ${countryName}` : cityName;
@@ -6915,7 +6950,7 @@ function plot_deforestation_area6(deforestation_area, {
       .attr("font-size", "16px")
       .attr("font-family", "system-ui")
       .attr("font-style", "italic")
-      .text(`${titleLocation}, ${minYear}-${maxYear}`);
+      .text(`${titleLocation}`);
     
     // description
     svg.append("text")
@@ -7030,7 +7065,7 @@ function plot_deforestation_area6(deforestation_area, {
     
     return svg.node();
   }
-     
+
 // function with d3.js that plots flood events to create (scatter) flood event chart (i.e., Large flood events in xxxx)
 function plot_fe(fe, {
   cityName = "City",
@@ -9900,140 +9935,6 @@ function plot_fwi(fwi, {
   return svg.node();
 }
 
-// // function with d3.js that plots fwi danger level distribution to create fwi_d chart (i.e., fire weather index (FWI) danger level distribution [horizontal bar chart])
-// function plot_fwi_d(fwi, {
-//     cityName = "City",
-//     width = plotWidth,
-//     yLabel = "Danger Level", 
-//     xLabel = "Weeks",
-//     showPercentages = true
-//   } = {}) {
-    
-//     // calculate dynamic sizing factors based on width
-//     const scaleFactor = width / 800; // base scale factor (800px as reference)
-//     const minScale = 0.6; // minimum scale to prevent things from getting too small
-//     const maxScale = 1.5; // maximum scale to prevent things from getting too large
-//     const dynamicScale = Math.max(minScale, Math.min(maxScale, scaleFactor));
-    
-//     // count occurrences of each danger level (i.e., risk level)
-//     const dangerCounts = d3.rollup(fwi, v => v.length, d => d.danger);
-    
-//     // define all possible danger (i.e., risk) levels in order (including zeros) - (match plot_fwi naming convention)
-//     const allDangerLevels = [
-//       "Extreme Risk", "Very High Risk", "High Risk", "Moderate Risk", "Low Risk", "Very Low Risk"
-//       ]; // note: orders the plot visually so that highest risk (i.e. darkest red) appears at top and lowest risk (i.e. darkest green) appears at bottom (i.e., just like the plot_fwi function for visual cohesion)
-    
-//     // map from display names to data values
-//     const dangerMapping = {
-//       "Extreme Risk": "Extreme",
-//       "Very High Risk": "Very high",
-//       "High Risk": "High",
-//       "Moderate Risk": "Moderate",
-//       "Low Risk": "Low", 
-//       "Very Low Risk": "Very low"
-//     };
-    
-//     // data array with counts and percentages
-//     const distributionData = allDangerLevels.map(level => ({
-//       danger: level,
-//       count: dangerCounts.get(dangerMapping[level]) || 0,
-//       percentage: ((dangerCounts.get(dangerMapping[level]) || 0) / fwi.length * 100)
-//     }));
-    
-//     // color mapping for danger (i.e., risk) levels (same as plot_fwi)
-//     const colorMap = {
-//       "Extreme Risk": "#8B0000",
-//       "Very High Risk": "#F44336",
-//       "High Risk": "#FF9800",
-//       "Moderate Risk": "#FFC107", 
-//       "Low Risk": "#8BC34A",
-//       "Very Low Risk": "#4CAF50"
-//     };
-  
-//     // calculate the domain max to align "dummy" gray bars with last x-axis tick mark
-//     const maxCount = Math.max(...distributionData.map(d => d.count));
-//     // calculate Observable Plot's actual max tick placement (given that Observable Plot's automatic tick generatiokn algorithm creates tick positioning based on easy numbers instead of actual data values)
-//     const tickStep = Math.ceil(maxCount / 10) || 1;
-//     const lastTick = Math.ceil(maxCount / tickStep) * tickStep;
-//     const domainMax = lastTick;
-    
-//     return Plot.plot({
-//       title: "Fire Weather Index (FWI) Danger Level Distribution",
-//       subtitle: `${cityName} (${fwi.length}-week period)`,
-//       caption: "Data: NASA Global Fire Weather Database (GFWED) | Risk Classification: EFFIS/Copernicus Emergency Management Service | Note: Thresholds represent international standard; regional variation may apply",
-  
-//       width: width,
-//       height: width * 0.6,
-//       marginLeft: Math.max(80, width * 0.08, 80 * dynamicScale),
-//       marginRight: Math.max(10, width * 0.08, 10 * dynamicScale), //10, 01
-//       marginBottom: Math.max(50, width * 0.06, 50 * dynamicScale), //60, 05
-//       x: {
-//         label: xLabel,
-//         domain: [0, domainMax],
-//         labelAnchor: "right",
-//         tickSize: Math.max(3, 6 * dynamicScale), // dynamic tick size
-//         fontSize: Math.max(10, Math.min(14, 12 * dynamicScale)), // dynamic font size
-//         labelFontSize: Math.max(11, Math.min(16, 13 * dynamicScale)) // dynamic axis label font size
-//       },
-//       y: {
-//         label: yLabel,
-//         domain: allDangerLevels,
-//         grid: false,
-//         labelAnchor: "center",
-  
-//         tickSize: 0,
-//         fontSize: Math.max(10, Math.min(14, 12 * dynamicScale)) // dynamic font size
-//       },
-//       style: {
-//         fontSize: Math.max(12, Math.min(18, 14 * dynamicScale)) // dynamic overall font size
-//       },
-//       marks: [
-//         // custom grid lines for "pilled" effect
-//         Plot.gridX({
-//           strokeWidth: 1,        
-//           stroke: "currentColor",        
-//       }),
-//         // background "dummy" bars for all categories (i.e., show empty gray bars)
-//         Plot.barX(distributionData, {
-//           x: () => domainMax,
-//           // adusted from 1.02 so that the gray bar "dummy" bars extend to the last tickmark
-//           y: "danger",
-//           fill: "#f8f9fa",
-//           stroke: "#dee2e6",
-//           strokeWidth: Math.max(0.5, 1 * dynamicScale),
-//           fillOpacity: 0.3
-//         }),
-        
-//         // actual data bars - using mapped colors, similar to plot_fwi
-//         Plot.barX(distributionData.filter(d => d.count > 0), {
-//           x: "count",
-//           y: "danger",
-//           fill: d => colorMap[d.danger],
-//           fillOpacity: 0.40,
-//           strokeOpacity: 0.3,
-//           stroke: "white",
-//           strokeWidth: Math.max(0.5, 1 * dynamicScale),
-//         }),
-        
-//         // text labels with count and percentage
-//         Plot.text(distributionData, {
-//           x: d => d.count > 0 ? 
-//             d.count + (maxCount * 0.02) :
-//             maxCount * 0.02,
-//           y: d => d.danger,
-//           text: d => d.count > 0 ?
-//             (showPercentages ? `${d.count} weeks (${d.percentage.toFixed(1)}%)` : `${d.count} weeks`) :
-//             "0 weeks (0.0%)",
-//           textAnchor: "start",
-//           textBaseline: "middle",
-//           fill: d => d.count > 0 ? "black" : "#6c757d",
-//           fontSize: Math.max(8, Math.min(13, 10 * dynamicScale)), // dynamic font size
-//           fontStyle: d => d.count > 0 ? "normal" : "italic",
-//         })
-//       ]
-//     });
-//   }
-
 // function with d3.js that plots fwi danger level distribution to create fwi_d chart (i.e., fire weather index (FWI) danger level distribution [horizontal bar chart])
 function plot_fwi_d(fwi, {
   cityName = "City",
@@ -10508,20 +10409,20 @@ chart_ndvi_area = plot_ndvi_area(ndvi_area, {cityName: "Cartagena", countryName:
 // use plot_deforestation_area1 function to create the deforestation_area1 (line) chart
 chart_deforestation_area1 = plot_deforestation_area1(deforestation_area, {cityName: "Cartagena, Colombia"})
 
-// use plot_deforestation_area3 function to create the deforestation_area3 (bar) chart (i.e., annual deforestation percentage of total original forest)
-chart_deforestation_area3 = plot_deforestation_area3(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
-
 // use plot_deforestation_area2 function to create the deforestation_area2 (line) chart
 chart_deforestation_area2 = plot_deforestation_area2(deforestation_area, {cityName: "Cartagena, Colombia"})
 
-// use plot_deforestation_area4 function to create the deforestation_area4 (bar) chart (i.e., annual deforestation percentage of total deforestation)
-chart_deforestation_area4 = plot_deforestation_area4(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
+// use plot_deforestation_area3 function to create the deforestation_area3 (bar) chart (i.e., annual deforestation in hectares)
+chart_deforestation_area3 = plot_deforestation_area3(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
 
-// use plot_deforestation_area6 to create the chart_deforestation_area6 small multiples bubble chart (progression of deforestation over time)
-chart_deforestation_area6 = plot_deforestation_area6(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
+// use plot_deforestation_area4 function to create the deforestation_area4 (bar) chart (i.e., annual deforestation as a percentage of total deforestation)
+chart_deforestation_area4 = plot_deforestation_area4(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
 
 // use plot_deforestation_area5 to create the chart_deforestation_area5 small multiples bubble chart (year-by-by forest composistion)
 chart_deforestation_area5 = plot_deforestation_area5(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
+
+// use plot_deforestation_area6 to create the chart_deforestation_area6 small multiples bubble chart (progression of deforestation over time)
+chart_deforestation_area6 = plot_deforestation_area6(deforestation_area, {cityName: "Cartagena", countryName: "Colombia"})
 ```
 
 ### RISK IDENTIFCATION
